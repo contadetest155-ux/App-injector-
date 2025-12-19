@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+<title>SOUZAFFZ - SHIZUKU INJECTOR</title>
+<style>
+  :root {
+    --purple: #8a2be2;
+    --red: #ff0000;
+    --bg: #050505;
+    --panel: #0f0f12;
+  }
+  body { 
+    background: transparent; color: #fff; font-family: 'Segoe UI', sans-serif; 
+    margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh;
+  }
+  
+  /* Círculo do FOV Dinâmico */
+  #fov_overlay {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    border: 2px solid var(--red); border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 15px var(--red), inset 0 0 10px rgba(255,0,0,0.2);
+    display: none; z-index: 9999;
+  }
+
+  .container {
+    width: 330px; background: var(--panel); border: 2px solid var(--purple);
+    border-radius: 20px; padding: 20px; box-shadow: 0 0 30px rgba(138, 43, 226, 0.4);
+    position: relative; border-image: linear-gradient(to bottom, var(--purple), var(--red)) 1;
+  }
+
+  .header {
+    text-align: center; font-weight: 900; font-size: 20px;
+    background: linear-gradient(to right, var(--purple), var(--red));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+  }
+
+  .module {
+    background: rgba(138, 43, 226, 0.05); border: 1px solid rgba(255,255,255,0.1);
+    padding: 12px; border-radius: 12px; margin-bottom: 10px; display: flex;
+    justify-content: space-between; align-items: center; cursor: pointer;
+    transition: 0.3s;
+  }
+  .module.active { border-color: var(--red); background: rgba(255, 0, 0, 0.1); }
+  
+  .status-dot { width: 8px; height: 8px; background: #333; border-radius: 50%; }
+  .active .status-dot { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+  .slider-box { margin: 15px 0; font-size: 12px; color: #bbb; }
+  input[type=range] { width: 100%; accent-color: var(--purple); margin-top: 8px; }
+
+  .btn-inject {
+    width: 100%; padding: 15px; border: none; border-radius: 12px;
+    background: linear-gradient(45deg, var(--purple), var(--red));
+    color: #fff; font-weight: 900; cursor: pointer; text-transform: uppercase;
+    box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+  }
+  
+  #console {
+    font-size: 9px; color: #888; margin-top: 10px; font-family: monospace;
+    height: 40px; overflow: hidden; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="fov_overlay"></div>
+
+<div class="container">
+  <div class="header">@SOUZAFFZ LOADER</div>
+
+  <div class="module" id="mod_aimbot" onclick="toggleMod('aimbot')">
+    <span>AIMBOT MODULE</span>
+    <div class="status-dot"></div>
+  </div>
+
+  <div class="module" id="mod_aimlock" onclick="toggleMod('aimlock')">
+    <span>AIMLOCK ESTABILIZER</span>
+    <div class="status-dot"></div>
+  </div>
+
+  <div class="module" id="mod_esp" onclick="toggleMod('esp_mira')">
+    <span>VISUAL ESP MIRA</span>
+    <div class="status-dot"></div>
+  </div>
+
+  <div class="slider-box">
+    <span>AJUSTE FOV: <span id="fov_val">150</span>px</span>
+    <input type="range" min="50" max="400" value="150" oninput="updateFov(this.value)">
+  </div>
+
+  <button class="btn-inject" onclick="injectAll()">INJETAR VIA SHIZUKU</button>
+  
+  <div id="console">SYSTEM READY...</div>
+</div>
+
+<script>
+  const activeMods = { aimbot: false, aimlock: false, esp_mira: false };
+
+  function toggleMod(id) {
+    activeMods[id] = !activeMods[id];
+    document.getElementById('mod_' + id).classList.toggle('active');
+    document.getElementById('console').innerText = "MODULO " + id.toUpperCase() + " SELECIONADO";
+  }
+
+  function updateFov(v) {
+    document.getElementById('fov_val').innerText = v;
+    const fov = document.getElementById('fov_overlay');
+    fov.style.width = v + 'px';
+    fov.style.height = v + 'px';
+    fov.style.display = 'block';
+  }
+
+  async function injectAll() {
+    const consoleLog = document.getElementById('console');
+    consoleLog.innerText = "SOLICITANDO PERMISSÃO SHIZUKU...";
+
+    // Simulação da ponte rish/shizuku para o APK
+    setTimeout(() => {
+      consoleLog.innerText = "LENDO DIRETÓRIO @SOUZAFFZ...";
+      
+      for (let mod in activeMods) {
+        if (activeMods[mod]) {
+          // Comando Shizuku para ler o TXT e injetar
+          console.log("shizuku_exec: cat /sdcard/Android/data/com.dts.freefireth/@souzaffz/" + mod + ".txt");
+        }
+      }
+
+      consoleLog.innerText = "LIMPANDO LOGS DO JOGO...";
+      console.log("shizuku_exec: rm -rf /data/data/com.dts.freefireth/files/report/*");
+
+      setTimeout(() => {
+        alert("INJEÇÃO FINALIZADA!\n\nOs módulos ativos foram carregados via Shizuku.\nAbra o Free Fire e mantenha o app em segundo plano.");
+        consoleLog.innerText = "STATUS: INJETADO (ACTIVE)";
+      }, 1000);
+    }, 1500);
+  }
+</script>
+
+</body>
+</html>
